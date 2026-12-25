@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18650 电芯模组智能产线 · 3D 数字孪生</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/twin.css">
+</head>
+<body>
+
+<!-- ==================== 3D 视口 ==================== -->
+<div id="viewport"></div>
+
+<!-- ==================== 加载遮罩 ==================== -->
+<div id="loading">
+  <div class="loading-box">
+    <div class="loading-ring"></div>
+    <div class="loading-title">18650 电芯模组智能产线</div>
+    <div class="loading-sub" id="loading-msg">正在加载三维引擎…</div>
+  </div>
+</div>
+
+<!-- ==================== 顶部白色通栏导航 ==================== -->
+<div id="topnav" role="navigation">
+  <button type="button" class="nav-item active" data-view="overview"
+    onclick="window.TW&&TW.Scene&&TW.Scene.setView('overview');var n=this.parentNode.children;for(var i=0;i<n.length;i++){if(n[i].classList&&n[i].classList.contains('nav-item'))n[i].classList.toggle('active',n[i]===this)}">总览</button>
+  <button type="button" class="nav-item" data-view="sort"
+    onclick="window.TW&&TW.Scene&&TW.Scene.setView('sort');var n=this.parentNode.children;for(var i=0;i<n.length;i++){if(n[i].classList&&n[i].classList.contains('nav-item'))n[i].classList.toggle('active',n[i]===this)}">分选装盘</button>
+  <button type="button" class="nav-item" data-view="weldPos"
+    onclick="window.TW&&TW.Scene&&TW.Scene.setView('weldPos');var n=this.parentNode.children;for(var i=0;i<n.length;i++){if(n[i].classList&&n[i].classList.contains('nav-item'))n[i].classList.toggle('active',n[i]===this)}">正极作业</button>
+  <button type="button" class="nav-item" data-view="flip"
+    onclick="window.TW&&TW.Scene&&TW.Scene.setView('flip');var n=this.parentNode.children;for(var i=0;i<n.length;i++){if(n[i].classList&&n[i].classList.contains('nav-item'))n[i].classList.toggle('active',n[i]===this)}">折返翻转</button>
+  <button type="button" class="nav-item"
+    onclick="var n=this.parentNode.children;for(var i=0;i<n.length;i++){if(n[i].classList&&n[i].classList.contains('nav-item'))n[i].classList.toggle('active',n[i]===this)}">负极作业</button>
+  <button type="button" class="nav-item" data-view="agv"
+    onclick="window.TW&&TW.Scene&&TW.Scene.setView('agv');var n=this.parentNode.children;for(var i=0;i<n.length;i++){if(n[i].classList&&n[i].classList.contains('nav-item'))n[i].classList.toggle('active',n[i]===this)}">下线缓存</button>
+</div>
+
+<!-- ==================== 顶部品牌 ==================== -->
+<div id="brand" class="ui-panel">
+  <div class="brand-mark">TW</div>
+  <div class="brand-text">
+    <div class="brand-title">18650 电芯模组智能产线</div>
+    <div class="brand-sub">3D 数字孪生 · 双列蛇形折返 · 方案示意</div>
+  </div>
+</div>
+
+<!-- ==================== 6 预设视角 ==================== -->
+<div id="view-bar" class="ui-panel">
+  <div class="bar-label">视角</div>
+  <div class="btn-row" id="view-buttons">
+    <button class="chip" data-view="overview">整线鸟瞰</button>
+    <button class="chip" data-view="sort">分选区</button>
+    <button class="chip" data-view="tray">装盘合装区</button>
+    <button class="chip" data-view="weldPos">正极焊接区</button>
+    <button class="chip" data-view="flip">折返翻转区</button>
+    <button class="chip" data-view="agv">下线 AGV 区</button>
+    <span class="vb-sep"></span>
+    <button class="chip accent" id="btn-layout">布局评估</button>
+    <button class="chip" id="btn-pan">平移模式</button>
+  </div>
+</div>
+
+<!-- ==================== 右上：帧率 / 画质 ==================== -->
+<div id="frame-rate">FPS --</div>
+<div id="quality-bar">
+  <span class="q-label">画质</span>
+  <button class="q-chip" data-quality="high">高</button>
+  <button class="q-chip active" data-quality="balanced">均衡</button>
+  <button class="q-chip" data-quality="performance">性能</button>
+</div>
+
+<!-- ==================== 左侧：图层 / 拆解 / 动作 ==================== -->
+<div id="left-stack">
+  <div id="layer-panel" class="ui-panel">
+    <div class="panel-title">图层显隐<span class="panel-tag">LAYERS</span></div>
+    <div class="check-grid" id="layer-list">
+      <!-- 8 个图层开关由 main.js 按 Config.LAYERS 生成，保留容器 -->
+    </div>
+  </div>
+
+  <div id="explode-panel" class="ui-panel">
+    <div class="panel-title">设备拆解<span class="panel-tag">EXPLODE</span></div>
+    <div class="level-row" id="level-buttons">
+      <button class="chip level active" data-level="1">L1 整线</button>
+      <button class="chip level" data-level="2">L2 单元</button>
+      <button class="chip level" data-level="3">L3 单机</button>
+    </div>
+    <div class="btn-row tight">
+      <button class="chip" id="btn-assemble">▶ 装配播放</button>
+      <button class="chip" id="btn-disassemble">▶ 拆解播放</button>
+    </div>
+    <div class="btn-row tight">
+      <button class="chip" id="btn-part-prev">◀ 上一部件</button>
+      <button class="chip" id="btn-part-next">下一部件 ▶</button>
+    </div>
+    <div class="btn-row tight">
+      <button class="chip wide" id="btn-fixtures">自制夹具库（10 类）</button>
+    </div>
+  </div>
+
+  <div id="action-panel" class="ui-panel">
+    <div class="panel-title">核心动作特写<span class="panel-tag">ACTION</span></div>
+    <div class="btn-row tight" id="action-buttons">
+      <button class="chip" data-action="sortTurn">分选换向</button>
+      <button class="chip" data-action="cellInsert">50 电芯顶升入孔</button>
+      <button class="chip" data-action="clampPress">卡扣压装</button>
+      <button class="chip" data-action="flip">夹抱翻转</button>
+      <button class="chip" data-action="agvDock">AGV 对接</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 右侧：节拍看板 ==================== -->
+<div id="dashboard" class="ui-panel">
+  <div class="panel-title">节拍数据看板
+    <span class="live-dot" id="live-dot"></span>
+    <span class="panel-tag">LIVE</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">当前线节拍</div><div class="kpi-value" id="kpi-ct">--<span>s</span></div></div>
+    <div class="kpi"><div class="kpi-label">瓶颈工位</div><div class="kpi-value small" id="kpi-bottleneck">--</div></div>
+    <div class="kpi"><div class="kpi-label">线平衡率 · 目标≥80%</div><div class="kpi-value" id="kpi-balance">--<span>%</span></div></div>
+    <div class="kpi"><div class="kpi-label">累计产量</div><div class="kpi-value" id="kpi-output">0<span>件</span></div></div>
+    <div class="kpi"><div class="kpi-label">在制品数</div><div class="kpi-value" id="kpi-wip">0<span>件</span></div></div>
+    <div class="kpi"><div class="kpi-label">OEE</div><div class="kpi-value" id="kpi-oee">80.0<span>%</span></div></div>
+  </div>
+
+  <div class="scenario-block">
+    <div class="sub-title">产能情景 <span class="mini">表 6-2</span></div>
+    <div class="scenario-row" id="scenario-bar">
+      <button class="chip" data-scenario="ideal">理想值 35s</button>
+      <button class="chip" data-scenario="upper">上区间 50s</button>
+      <button class="chip" data-scenario="middle">中值 60s</button>
+      <button class="chip" data-scenario="lower">下区间 77s</button>
+    </div>
+    <div class="scenario-note" id="scenario-note">中值 60s · 班产约 380 件</div>
+  </div>
+
+  <div class="track-block">
+    <div class="sub-title">物料追踪 <span class="mini">3D 点选 / 在制模组列表</span></div>
+    <div class="track-row">
+      <select id="module-select" title="选择在制模组并追踪"></select>
+      <button class="chip" id="btn-track-selected">追踪</button>
+    </div>
+  </div>
+
+  <div class="chart-block">
+    <div class="sub-title">工位节拍 CT <span class="mini">13 作业工位 / 瓶颈红色</span></div>
+    <div id="ct-chart"></div>
+  </div>
+
+  <div class="constraint-card" id="constraint-card">
+    <div class="sub-title">场地约束校核</div>
+    <div class="constraint-row"><span>占地面积</span><b id="area-val">141.0 / 200 ㎡</b><em id="area-margin">余量 59.0 ㎡</em></div>
+    <div class="constraint-row"><span>设计最高点</span><b id="height-val">3.5 / 5.0 m</b><em id="height-margin">余量 1.5 m</em></div>
+    <div class="bar"><i id="area-bar"></i></div>
+  </div>
+
+  <div class="panel-foot">方案值 / 预估，仿真示意 · 非实测</div>
+</div>
+
+<!-- ==================== 物料追踪条 ==================== -->
+<div id="track-bar" class="ui-panel hidden">
+  <div class="track-dot"></div>
+  <div class="track-main">
+    <div class="track-title" id="track-title">模组 #--</div>
+    <div class="track-info" id="track-info">--</div>
+  </div>
+  <button class="chip mini-btn" id="btn-track-close">取消追踪</button>
+</div>
+
+<!-- ==================== 底部播放条 ==================== -->
+<div id="playbar" class="ui-panel">
+  <button id="btn-play" class="play-btn" title="启动 / 暂停"><span id="play-icon">▶</span><span id="play-text">启动</span></button>
+  <div class="divider"></div>
+  <div class="speed-row" id="speed-bar">
+    <button class="chip speed" data-speed="0.25">0.25x</button>
+    <button class="chip speed" data-speed="0.5">0.5x</button>
+    <button class="chip speed active" data-speed="1">1x</button>
+    <button class="chip speed" data-speed="2">2x</button>
+    <button class="chip speed" data-speed="4">4x</button>
+  </div>
+  <div class="divider"></div>
+  <button class="chip" id="btn-step-prev">◀ 上一工序</button>
+  <button class="chip" id="btn-step-next">下一工序 ▶</button>
+  <div class="divider"></div>
+  <button class="chip accent" id="btn-demo">自动演示 4'30"</button>
+  <button class="chip" id="btn-clean">纯净模式</button>
+  <button class="chip" id="btn-shot">截图</button>
+</div>
+
+<!-- ==================== 操作提示 ==================== -->
+<div id="nav-hint">左键旋转 · 右键拖拽平移 · Shift+左键平移 · 滚轮缩放 · 方向键/WASD 平移</div>
+
+<!-- ==================== 演示字幕 ==================== -->
+<div id="demo-caption" class="hidden">
+  <div class="demo-head">
+    <span id="demo-step">01 / 10</span>
+    <span class="demo-timer" id="demo-timer">4:30</span>
+    <button id="btn-demo-exit">退出演示</button>
+  </div>
+  <div class="demo-kicker" id="demo-kicker">LIVE INTERACTION</div>
+  <div class="demo-title" id="demo-title">--</div>
+  <div class="demo-text" id="demo-text">--</div>
+  <div class="demo-track"><i id="demo-progress"></i></div>
+</div>
+
+<!-- ==================== 零件信息卡 ==================== -->
+<div id="info-card" class="ui-panel hidden">
+  <div class="info-head">
+    <div class="info-title" id="info-title">零件</div>
+    <button id="btn-info-close">×</button>
+  </div>
+  <div class="info-body" id="info-body"></div>
+</div>
+
+<!-- ==================== 自制夹具库 ==================== -->
+<div id="fixture-panel" class="ui-panel hidden">
+  <div class="panel-title">自制夹具库<span class="panel-tag">10</span></div>
+  <div class="fixture-list" id="fixture-list"></div>
+  <button class="chip wide" id="btn-fixture-back">← 返回产线</button>
+</div>
+<div id="fixture-info" class="ui-panel hidden">
+  <div class="sub-title" id="fixture-name">—</div>
+  <div class="fixture-meta" id="fixture-meta"></div>
+</div>
+
+<!-- ==================== 布局形态评估 ==================== -->
+<div id="layout-panel" class="ui-panel hidden">
+  <div class="panel-title">布局形态评估
+    <span class="panel-tag">LAYOUT</span>
+    <button id="btn-layout-close">×</button>
+  </div>
+  <div class="le-scroll">
+    <div class="le-note-bar" id="layout-note">方案级估算</div>
+    <div class="le-table" id="layout-table"></div>
+    <div class="le-sub">方案说明</div>
+    <div class="le-details" id="layout-detail"></div>
+    <div class="le-sub">结论</div>
+    <div class="le-conclusion" id="layout-conclusion"></div>
+    <div class="le-caveat" id="layout-caveat"></div>
+  </div>
+  <button class="chip wide" id="btn-layout-ghost">在 3D 中显示建议</button>
+</div>
+
+<!-- ==================== 提示 ==================== -->
+<div id="toast"></div>
+
+<!-- ==================== 依赖加载器 ==================== -->
+<script>
+(function () {
+  var LIBS = [
+    {
+      name: 'Three.js',
+      test: function () { return !!window.THREE; },
+      urls: [
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+        'https://unpkg.com/three@0.128.0/build/three.min.js',
+        'https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js'
+      ]
+    },
+    {
+      name: 'OrbitControls',
+      test: function () { return !!(window.THREE && THREE.OrbitControls); },
+      urls: [
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
+        'https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js'
+      ]
+    },
+    {
+      name: 'Tween.js',
+      test: function () { return !!window.TWEEN; },
+      urls: [
+        'https://cdn.jsdelivr.net/npm/@tweenjs/tween.js@18.6.4/dist/tween.umd.js',
+        'https://unpkg.com/@tweenjs/tween.js@18.6.4/dist/tween.umd.js',
+        'https://cdn.bootcdn.net/ajax/libs/tween.js/18.6.4/tween.umd.js'
+      ]
+    },
+    {
+      name: 'dat.GUI',
+      test: function () { return !!(window.dat && window.dat.GUI); },
+      urls: [
+        'https://cdn.jsdelivr.net/npm/dat.gui@0.7.9/build/dat.gui.min.js',
+        'https://unpkg.com/dat.gui@0.7.9/build/dat.gui.min.js',
+        'https://cdn.bootcdn.net/ajax/libs/dat-gui/0.7.9/dat.gui.min.js'
+      ]
+    },
+    {
+      name: 'ECharts',
+      test: function () { return !!window.echarts; },
+      urls: [
+        'https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js',
+        'https://unpkg.com/echarts@5.4.3/dist/echarts.min.js',
+        'https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js'
+      ]
+    },
+    {
+      name: 'PostFX',
+      test: function () {
+        return !!(window.THREE && THREE.EffectComposer && THREE.RenderPass &&
+          THREE.UnrealBloomPass && THREE.ShaderPass && THREE.GammaCorrectionShader);
+      },
+      seq: [
+        'shaders/CopyShader.js',
+        'shaders/LuminosityHighPassShader.js',
+        'shaders/GammaCorrectionShader.js',
+        'postprocessing/EffectComposer.js',
+        'postprocessing/RenderPass.js',
+        'postprocessing/ShaderPass.js',
+        'postprocessing/UnrealBloomPass.js'
+      ]
+    }
+  ];
+
+  var FILES = [
+    'js/config.js',
+    'js/materials.js',
+    'js/fx.js',
+    'js/postfx.js',
+    'js/models.js',
+    'js/fixtures.js',
+    'js/scene.js',
+    'js/layout.js',
+    'js/atmosphere.js',
+    'js/minimap.js',
+    'js/interaction.js',
+    'js/simulation.js',
+    'js/dashboard.js',
+    'js/demo.js',
+    'js/layout-analysis.js',
+    'js/main.js'
+  ];
+
+  function msg(text, isError) {
+    var el = document.getElementById('loading-msg');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'loading-sub' + (isError ? ' error' : '');
+  }
+
+  function fail(what) {
+    msg('依赖加载失败：' + what + '。请检查网络后刷新页面（需联网加载 CDN）。', true);
+  }
+
+  function loadScript(url, onOk, onFail) {
+    var s = document.createElement('script');
+    /* 本地文件附加时间戳破坏缓存，确保修改后立即生效 */
+    if (url.indexOf('http') !== 0) {
+      url += (url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now();
+    }
+    s.src = url;
+    s.async = false;
+    s.onload = onOk;
+    s.onerror = onFail;
+    document.head.appendChild(s);
+  }
+
+  function loadLib(lib, done) {
+    var i = 0;
+    function tryNext() {
+      var ok = false;
+      try { ok = lib.test(); } catch (e) { ok = false; }
+      if (ok) return done(null);
+      if (i >= lib.urls.length) return done(new Error(lib.name));
+      var url = lib.urls[i++];
+      msg('正在加载 ' + lib.name + '（源 ' + i + '/' + lib.urls.length + '）…');
+      loadScript(url, function () {
+        var passed = false;
+        try { passed = lib.test(); } catch (e) { passed = false; }
+        if (passed) done(null); else tryNext();
+      }, tryNext);
+    }
+    tryNext();
+  }
+
+  /* 多文件依赖组：按顺序加载，每个文件在 jsDelivr / unpkg 间自动回退 */
+  var SEQ_HOSTS = [
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/',
+    'https://unpkg.com/three@0.128.0/examples/js/'
+  ];
+  function loadSequence(lib, done) {
+    if (lib.test()) return done(null);
+    var files = lib.seq.slice();
+    var fi = 0;
+
+    function nextFile() {
+      if (fi >= files.length) {
+        var ok = false;
+        try { ok = lib.test(); } catch (e) { ok = false; }
+        return ok ? done(null) : done(new Error(lib.name));
+      }
+      var rel = files[fi];
+      var hi = 0;
+      function tryHost() {
+        if (hi >= SEQ_HOSTS.length) { done(new Error(lib.name + ' / ' + rel)); return; }
+        var url = SEQ_HOSTS[hi++] + rel;
+        msg('正在加载 ' + lib.name + '（' + (fi + 1) + '/' + files.length + '）…');
+        loadScript(url, function () {
+          fi++;
+          nextFile();
+        }, tryHost);
+      }
+      tryHost();
+    }
+    nextFile();
+  }
+
+  function loadLibs(idx, done) {
+    if (idx >= LIBS.length) return done(null);
+    var lib = LIBS[idx];
+    var next = function (err) {
+      if (err) return done(err);
+      loadLibs(idx + 1, done);
+    };
+    if (lib.seq) loadSequence(lib, next);
+    else loadLib(lib, next);
+  }
+
+  function loadFiles(idx, done) {
+    if (idx >= FILES.length) return done(null);
+    msg('正在装配模块 ' + (idx + 1) + '/' + FILES.length + ' …');
+    loadScript(FILES[idx], function () {
+      loadFiles(idx + 1, done);
+    }, function () { done(new Error(FILES[idx])); });
+  }
+
+  function boot() {
+    loadLibs(0, function (err) {
+      if (err) return fail(err.message);
+      loadFiles(0, function (err2) {
+        if (err2) return fail(err2.message);
+        try {
+          if (window.TW && TW.Main && typeof TW.Main.start === 'function') {
+            TW.Main.start();
+          } else {
+            fail('启动模块缺失');
+          }
+        } catch (e) {
+          console.error(e);
+          fail('初始化异常：' + e.message);
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# 系统与编辑器临时文件
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# 日志与临时产物
+*.log
+*.tmp
+*.bak
+node_modules/
+
+# 大体积二进制资产（不纳入版本库，详见 README）
+组员产出/校赛终(1)/大改.robx
+组员产出/校赛终(1)/18650电芯模组智能产线_仿真视频.mp4

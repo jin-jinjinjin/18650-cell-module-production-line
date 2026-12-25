@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>18650电芯模组智能产线 最优平面布局示意</title>
+<style>
+  body{margin:0;background:#f4f6f8;font-family:"Microsoft YaHei","Segoe UI",sans-serif;color:#1f2933;}
+  .wrap{max-width:1100px;margin:18px auto;background:#fff;padding:22px 28px 30px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08);}
+  h1{font-size:20px;margin:0 0 4px;}
+  .sub{color:#5b6770;font-size:12.5px;margin-bottom:14px;}
+  svg{width:100%;height:auto;display:block;border:1px solid #d6dde3;background:#fbfcfd;}
+  .legend{display:flex;flex-wrap:wrap;gap:14px 26px;margin-top:12px;font-size:12.5px;}
+  .legend b{display:inline-block;width:16px;height:12px;vertical-align:middle;margin-right:6px;border:1px solid #333;}
+  .metrics{margin-top:14px;border-collapse:collapse;font-size:12.5px;}
+  .metrics th,.metrics td{border:1px solid #cfd6db;padding:5px 10px;text-align:left;}
+  .metrics th{background:#eef2f5;}
+  .note{margin-top:10px;font-size:11.5px;color:#5b6770;line-height:1.7;}
+  @media print{ body{background:#fff;} .wrap{box-shadow:none;max-width:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>18650 电芯模组智能产线 · 最优平面布局示意图</h1>
+  <div class="sub">双列蛇形折返 · 按比例绘制（1 m 为单位）｜方案核算占地约 168 ㎡（≤200 ㎡）｜最高点 ≤3.5 m（≤5 m）｜所有尺寸与指标为预估值，最终以 PQFactory 仿真排布为准</div>
+
+  <svg viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#1d6fb8"/>
+      </marker>
+      <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/>
+      </marker>
+      <pattern id="hatch" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#b9c2c9" stroke-width="1"/>
+      </pattern>
+      <pattern id="aisle" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(-45)">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#e3e8ec" stroke-width="1.4"/>
+      </pattern>
+    </defs>
+
+    <!-- 标题与比例尺 -->
+    <text x="500" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2933">双列蛇形折返柔性装配主线（电芯分选 → 装盘合装 → 正极列 → 翻转 → 负极列 → 缓存/AGV）</text>
+    <g transform="translate(760,52)">
+      <rect x="0" y="0" width="120" height="10" fill="none"/>
+      <line x1="0" y1="10" x2="60" y2="10" stroke="#333" stroke-width="2"/>
+      <line x1="0" y1="6" x2="0" y2="14" stroke="#333" stroke-width="2"/>
+      <line x1="60" y1="6" x2="60" y2="14" stroke="#333" stroke-width="2"/>
+      <text x="30" y="24" text-anchor="middle" font-size="11" fill="#333">2 m</text>
+    </g>
+
+    <!-- 背景坐标网格（每2m） -->
+    <g stroke="#eef1f4" stroke-width="1">
+      <line x1="170" y1="110" x2="170" y2="470"/>
+      <line x1="230" y1="110" x2="230" y2="470"/><line x1="290" y1="110" x2="290" y2="470"/>
+      <line x1="350" y1="110" x2="350" y2="470"/><line x1="410" y1="110" x2="410" y2="470"/>
+      <line x1="470" y1="110" x2="470" y2="470"/><line x1="530" y1="110" x2="530" y2="470"/>
+      <line x1="590" y1="110" x2="590" y2="470"/><line x1="650" y1="110" x2="650" y2="470"/>
+      <line x1="170" y1="110" x2="650" y2="110"/><line x1="170" y1="170" x2="650" y2="170"/>
+      <line x1="170" y1="230" x2="650" y2="230"/><line x1="170" y1="290" x2="650" y2="290"/>
+      <line x1="170" y1="350" x2="650" y2="350"/><line x1="170" y1="410" x2="650" y2="410"/>
+      <line x1="170" y1="470" x2="650" y2="470"/>
+    </g>
+
+    <!-- 外围主通道/AGV巷道（33㎡，环绕） -->
+    <rect x="150" y="90" width="520" height="400" fill="url(#aisle)" stroke="#cfd6db" stroke-dasharray="5 4"/>
+    <text x="410" y="82" text-anchor="middle" font-size="11.5" fill="#7a858d">主通道 / 人行安全通道（兼 AGV 巷道）</text>
+    <text x="410" y="500" text-anchor="middle" font-size="11.5" fill="#7a858d">AGV 行驶巷道 → 模组下线出口方向</text>
+
+    <!-- 分区背景 -->
+    <!-- Z1 分选 -->
+    <rect x="170" y="110" width="180" height="120" fill="#eaf4ea" stroke="#3a8a3a" stroke-width="1.5"/>
+    <text x="260" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#2c6e2c">Z1 电芯上料与分选区</text>
+    <text x="260" y="144" text-anchor="middle" font-size="10.5" fill="#2c6e2c">6.0 × 4.0 m ｜ 24 ㎡</text>
+    <!-- Z1 内部: 来料台/视觉/换向/不合格品 -->
+    <rect x="182" y="158" width="60" height="58" fill="#fff" stroke="#3a8a3a"/>
+    <text x="212" y="180" text-anchor="middle" font-size="10">来料台</text>
+    <text x="212" y="196" text-anchor="middle" font-size="9.5">散料电芯</text>
+    <rect x="250" y="158" width="60" height="58" fill="#fff" stroke="#3a8a3a"/>
+    <text x="280" y="180" text-anchor="middle" font-size="10">视觉分选</text>
+    <text x="280" y="196" text-anchor="middle" font-size="9.5">极性/划痕/测高</text>
+    <rect x="250" y="218" width="60" height="22" fill="#fdecea" stroke="#c0392b"/>
+    <text x="280" y="233" text-anchor="middle" font-size="9.5" fill="#c0392b">不合格品区 ↓</text>
+
+    <!-- Z2 装盘与支架合装 -->
+    <rect x="170" y="230" width="180" height="120" fill="#e8f1fa" stroke="#2b6cb0" stroke-width="1.5"/>
+    <text x="260" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4f86">Z2 装盘与支架合装区</text>
+    <text x="260" y="264" text-anchor="middle" font-size="10.5" fill="#1f4f86">6.0 × 4.0 m ｜ 24 ㎡</text>
+    <rect x="182" y="276" width="74" height="62" fill="#fff" stroke="#2b6cb0"/>
+    <text x="219" y="300" text-anchor="middle" font-size="10">装盘</text>
+    <text x="219" y="316" text-anchor="middle" font-size="9.5">10联吸盘</text>
+    <text x="219" y="330" text-anchor="middle" font-size="9.5">50格托盘</text>
+    <rect x="262" y="276" width="74" height="62" fill="#fff" stroke="#2b6cb0"/>
+    <text x="299" y="300" text-anchor="middle" font-size="10">合装</text>
+    <text x="299" y="316" text-anchor="middle" font-size="9.5">下支架+顶升</text>
+    <text x="299" y="330" text-anchor="middle" font-size="9.5">入50孔</text>
+
+    <!-- 正极作业列 COL1 (工序5-8) -->
+    <rect x="290" y="110" width="270" height="90" fill="#fff7e6" stroke="#b7791f" stroke-width="1.5"/>
+    <text x="425" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8a5a0c">正极作业列（工序 5–8）9.0×3.0 m = 27 ㎡</text>
+    <!-- st5 -->
+    <rect x="292" y="134" width="64" height="62" fill="#fff" stroke="#b7791f"/>
+    <text x="324" y="154" text-anchor="middle" font-size="10" font-weight="700">⑤</text>
+    <text x="324" y="170" text-anchor="middle" font-size="9.5">上支架</text>
+    <text x="324" y="184" text-anchor="middle" font-size="9" fill="#555">压装锁紧</text>
+    <!-- st6 -->
+    <rect x="358" y="134" width="64" height="62" fill="#fff" stroke="#b7791f"/>
+    <text x="390" y="154" text-anchor="middle" font-size="10" font-weight="700">⑥</text>
+    <text x="390" y="170" text-anchor="middle" font-size="9.5">正极汇流排</text>
+    <text x="390" y="184" text-anchor="middle" font-size="9" fill="#555">安装对位</text>
+    <!-- st7 焊接(瓶颈) -->
+    <rect x="424" y="134" width="64" height="62" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+    <rect x="424" y="134" width="64" height="62" fill="none" stroke="#c0392b" stroke-dasharray="3 3" transform="translate(4,4)"/>
+    <text x="456" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="#c0392b">⑦★</text>
+    <text x="456" y="168" text-anchor="middle" font-size="9.5" fill="#c0392b">正极焊接</text>
+    <text x="456" y="182" text-anchor="middle" font-size="8.5" fill="#c0392b">瓶颈·35s</text>
+    <!-- st8 -->
+    <rect x="490" y="134" width="66" height="62" fill="#fff" stroke="#b7791f"/>
+    <text x="523" y="154" text-anchor="middle" font-size="10" font-weight="700">⑧</text>
+    <text x="523" y="170" text-anchor="middle" font-size="9.5">正极绝缘板</text>
+    <text x="523" y="184" text-anchor="middle" font-size="9" fill="#555">安装压装</text>
+
+    <!-- 中央折返通道 -->
+    <rect x="290" y="230" width="270" height="120" fill="#f2f4f6" stroke="#cfd6db" stroke-dasharray="4 3"/>
+    <text x="425" y="294" text-anchor="middle" font-size="11" fill="#7a858d">物流折返通道（工装板回流 / 焊前积放缓存 2–3 位）</text>
+
+    <!-- MID 折返与翻转 -->
+    <rect x="560" y="230" width="90" height="90" fill="#f3e8fb" stroke="#7e57c2" stroke-width="1.5"/>
+    <text x="605" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="#563a86">折返·翻转区</text>
+    <text x="605" y="263" text-anchor="middle" font-size="10" fill="#563a86">3.0 × 3.0 m ｜ 9 ㎡</text>
+    <!-- 翻转机示意 -->
+    <g transform="translate(575,275)">
+      <rect x="0" y="0" width="60" height="36" rx="4" fill="#fff" stroke="#7e57c2"/>
+      <circle cx="18" cy="18" r="10" fill="none" stroke="#563a86" stroke-width="2"/>
+      <path d="M18 8 A10 10 0 0 1 28 18" fill="none" stroke="#563a86" stroke-width="2" marker-end="url(#arr)"/>
+      <text x="44" y="22" text-anchor="middle" font-size="9">180°</text>
+      <text x="30" y="50" text-anchor="middle" font-size="9.5" fill="#563a86">顶升移载 + 在线翻转</text>
+    </g>
+
+    <!-- 负极作业列 COL2 (工序9-12) 流向 右→左 -->
+    <rect x="290" y="350" width="270" height="90" fill="#fff7e6" stroke="#b7791f" stroke-width="1.5"/>
+    <text x="425" y="432" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8a5a0c">负极作业列（工序 9–12）9.0×3.0 m = 27 ㎡</text>
+    <!-- st12 下线 (最左) -->
+    <rect x="292" y="374" width="64" height="62" fill="#e6f4ea" stroke="#2e8b57" stroke-width="2"/>
+    <text x="324" y="394" text-anchor="middle" font-size="10" font-weight="700" fill="#1e6e3e">⑫</text>
+    <text x="324" y="410" text-anchor="middle" font-size="9.5" fill="#1e6e3e">模组下线</text>
+    <text x="324" y="424" text-anchor="middle" font-size="9" fill="#1e6e3e">复位+移载</text>
+    <!-- st11 -->
+    <rect x="358" y="374" width="64" height="62" fill="#fff" stroke="#b7791f"/>
+    <text x="390" y="394" text-anchor="middle" font-size="10" font-weight="700">⑪</text>
+    <text x="390" y="410" text-anchor="middle" font-size="9.5">负极绝缘板</text>
+    <text x="390" y="424" text-anchor="middle" font-size="9" fill="#555">安装压装</text>
+    <!-- st10 焊接(瓶颈) -->
+    <rect x="424" y="374" width="64" height="62" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+    <text x="456" y="392" text-anchor="middle" font-size="10" font-weight="700" fill="#c0392b">⑩★</text>
+    <text x="456" y="408" text-anchor="middle" font-size="9.5" fill="#c0392b">负极焊接</text>
+    <text x="456" y="422" text-anchor="middle" font-size="8.5" fill="#c0392b">瓶颈·35s</text>
+    <!-- st9 -->
+    <rect x="490" y="374" width="66" height="62" fill="#fff" stroke="#b7791f"/>
+    <text x="523" y="394" text-anchor="middle" font-size="10" font-weight="700">⑨</text>
+    <text x="523" y="410" text-anchor="middle" font-size="9.5">负极汇流排</text>
+    <text x="523" y="424" text-anchor="middle" font-size="9" fill="#555">安装对位</text>
+
+    <!-- Z3 缓存与AGV -->
+    <rect x="170" y="350" width="120" height="90" fill="#eaf4ea" stroke="#3a8a3a" stroke-width="1.5"/>
+    <text x="230" y="368" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2c6e2c">Z3 缓存/AGV 对接</text>
+    <text x="230" y="383" text-anchor="middle" font-size="10" fill="#2c6e2c">4.0 × 3.0 m ｜ 12 ㎡</text>
+    <!-- 辊筒线 -->
+    <g stroke="#555" stroke-width="1.2">
+      <line x1="184" y1="400" x2="280" y2="400"/>
+      <line x1="184" y1="420" x2="280" y2="420"/>
+      <line x1="190" y1="395" x2="190" y2="425"/><line x1="205" y1="395" x2="205" y2="425"/>
+      <line x1="220" y1="395" x2="220" y2="425"/><line x1="235" y1="395" x2="235" y2="425"/>
+      <line x1="250" y1="395" x2="250" y2="425"/><line x1="265" y1="395" x2="265" y2="425"/>
+    </g>
+    <!-- AGV图标 -->
+    <g transform="translate(196,430)">
+      <rect x="0" y="0" width="60" height="26" rx="3" fill="#2b6cb0" stroke="#1f4f86"/>
+      <rect x="4" y="22" width="10" height="6" fill="#333"/><rect x="46" y="22" width="10" height="6" fill="#333"/>
+      <circle cx="14" cy="13" r="3" fill="#ffd700"/>
+      <text x="40" y="18" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">AGV</text>
+    </g>
+
+    <!-- 线边料仓+电控柜带（沿两列外侧） -->
+    <text x="425" y="104" text-anchor="middle" font-size="10" fill="#7a858d">▲ 线边堆叠料仓 + 电控柜带（12.0 m × 1.0 m = 12 ㎡），沿两列外侧布置</text>
+    <text x="425" y="452" text-anchor="middle" font-size="10" fill="#7a858d">▲ 线边堆叠料仓（支架/汇流排/绝缘板按节拍补料）</text>
+
+    <!-- ===== 主物流流向：蛇形箭头 ===== -->
+    <g fill="none" stroke="#1d6fb8" stroke-width="3" marker-end="url(#arr)">
+      <!-- Z1 -> Z2 -->
+      <line x1="260" y1="230" x2="260" y2="230"/>
+      <path d="M260 222 L260 238" />
+      <!-- Z2 -> st5 -->
+      <path d="M290 290 C 300 260, 300 200, 324 196" />
+      <!-- COL1: st5->6->7->8 -->
+      <line x1="356" y1="165" x2="358" y2="165"/>
+      <line x1="422" y1="165" x2="424" y2="165"/>
+      <line x1="488" y1="165" x2="490" y2="165"/>
+      <path d="M324 165 L488 165" marker-end="url(#arr)"/>
+      <!-- st8 -> MID (下右拐) -->
+      <path d="M556 196 L605 226" />
+      <!-- MID -> st9 -->
+      <path d="M605 316 L526 372" />
+      <!-- COL2: st9->10->11->12 (向左) -->
+      <path d="M492 405 L358 405" marker-end="url(#arr)"/>
+      <!-- st12 -> Z3 -->
+      <path d="M292 405 L282 405" />
+    </g>
+    <!-- 流向文字 -->
+    <text x="560" y="206" font-size="10" fill="#1d6fb8">↓ 折返</text>
+    <text x="345" y="222" font-size="10" fill="#1d6fb8" font-weight="700">物料流 →</text>
+
+    <!-- 外部电芯来料/成品流向 -->
+    <g fill="none" stroke="#2e8b57" stroke-width="2.5" marker-end="url(#arr)">
+      <path d="M170 160 L150 160 L150 110" stroke-dasharray="6 4"/>
+    </g>
+    <text x="146" y="104" text-anchor="end" font-size="10" fill="#2e8b57">电芯来料 ↑</text>
+    <g fill="none" stroke="#2e8b57" stroke-width="2.5" marker-end="url(#arr)">
+      <path d="M226 470 L226 500 L760 500" stroke-dasharray="6 4"/>
+    </g>
+    <text x="770" y="504" font-size="10" fill="#2e8b57">成品模组 → AGV 转出</text>
+
+    <!-- 关键尺寸标注 -->
+    <g font-size="10" fill="#444">
+      <line x1="170" y1="512" x2="650" y2="512" stroke="#888"/>
+      <line x1="170" y1="508" x2="170" y2="516" stroke="#888"/><line x1="650" y1="508" x2="650" y2="516" stroke="#888"/>
+      <text x="410" y="525" text-anchor="middle">总宽约 16 m（含外围通道）</text>
+      <text x="660" y="290" font-size="10" fill="#444">总深约 12 m</text>
+      <text x="680" y="304" font-size="10" fill="#444">（含外围通道）</text>
+    </g>
+
+    <!-- 标注：12工序顺序环 -->
+    <g font-size="10" fill="#333">
+      <text x="170" y="545" font-weight="700">12 工序顺序：</text>
+      <text x="250" y="545">①分选 ②装盘 ③下支架 ④电芯入支架 ⑤上支架 ⑥正极排 ⑦正极焊 ⑧正极绝缘板 → 翻转 → ⑨负极排 ⑩负极焊 ⑪负极绝缘板 ⑫下线</text>
+      <text x="170" y="561" fill="#c0392b">★ 瓶颈工序：⑦、⑩ 焊接（CT ≈ 35 s，预留双焊位扩展）</text>
+    </g>
+  </svg>
+
+  <div class="legend">
+    <div><b style="background:#eaf4ea;border-color:#3a8a3a"></b>物流端区（分选端 / 缓存·AGV 端）</div>
+    <div><b style="background:#e8f1fa;border-color:#2b6cb0"></b>装盘·合装区</div>
+    <div><b style="background:#fff7e6;border-color:#b7791f"></b>正/负极作业列（倍速链工装板主线）</div>
+    <div><b style="background:#fdecea;border-color:#c0392b"></b>瓶颈焊接工位（设围栏+光栅）</div>
+    <div><b style="background:#f3e8fb;border-color:#7e57c2"></b>折返 + 180° 在线翻转</div>
+    <div><b style="background:repeating-linear-gradient(45deg,#e3e8ec,#e3e8ec 3px,#fff 3px,#fff 6px);border-color:#cfd6db"></b>主通道 / AGV 巷道</div>
+  </div>
+
+  <table class="metrics">
+    <tr><th>指标（预估）</th><th>本方案</th><th>赛题约束/目标</th><th>结论</th></tr>
+    <tr><td>产线占地</td><td>约 168 ㎡（核心 123 + 料仓带 12 + 通道 33）</td><td>≤ 200 ㎡</td><td>满足，余量约 32 ㎡</td></tr>
+    <tr><td>产线最高点</td><td>3.2 – 3.5 m（桁架/围栏）</td><td>≤ 5 m</td><td>满足，裕量 ≥ 1.5 m</td></tr>
+    <tr><td>设计节拍</td><td>≤ 60 s/模组</td><td>仿真验证目标</td><td>全部工位 CT 满足</td></tr>
+    <tr><td>瓶颈工序</td><td>焊接 ⑦、⑩（CT ≈ 35 s）</td><td>—</td><td>预留双焊位/激光焊扩展</td></tr>
+    <tr><td>班产（8 h，OEE 80%）</td><td>规划区间 300 – 460 件（中值约 380）</td><td>—</td><td>纯理论上限 658 件，以仿真为准</td></tr>
+    <tr><td>线平衡率</td><td>现 52% → 优化目标 ≥ 80%</td><td>—</td><td>兼站 + 并行喂料 + 缓存</td></tr>
+    <tr><td>AGV / 传送带对接</td><td>线尾辊筒缓存线握手</td><td>强制要求</td><td>满足</td></tr>
+  </table>
+
+  <p class="note">
+    说明：本图按比例绘制（1 m 为单位），各分区尺寸取自《设计方案》表 4-1，工位相对位置与图 10-2 蛇形折返一致；
+    分区面积、设备外轮廓与节拍均为 <b>预估值</b>，最终以 PQFactory 按设备模型实际排布与仿真结果修正。
+    可在浏览器中 Ctrl+P 打印为 PDF，或截图插入 4 分钟讲解 PPT。
+  </p>
+</div>
+</body>
+</html>
